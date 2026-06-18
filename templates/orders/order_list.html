@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Orders" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a { color: inherit; }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 34px 0 60px;
+        }
+
+        .hero {
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            background: rgba(255,250,242,0.94);
+            box-shadow: var(--shadow);
+            padding: clamp(26px, 5vw, 46px);
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(36px, 6vw, 62px);
+            line-height: 0.96;
+            letter-spacing: -0.05em;
+        }
+
+        .muted { color: var(--muted); line-height: 1.7; }
+
+        .filter {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        .btn {
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 11px 15px;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .table-card {
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            background: rgba(255,250,242,0.94);
+            box-shadow: 0 14px 42px rgba(57,39,22,0.08);
+            overflow: hidden;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            background: rgba(239,225,208,0.45);
+        }
+
+        .empty {
+            padding: 34px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 560px) {
+            .shell { width: min(100% - 22px, 1180px); }
+            .hero, .table-card { border-radius: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <span class="eyebrow">{% if is_staff_list %}Staff Orders{% else %}My Orders{% endif %}</span>
+            <h1>{{ page_title|default:"Orders" }}</h1>
+            <p class="muted">
+                View order number, status, total, and order date.
+            </p>
+
+            {% if is_staff_list %}
+                <form class="filter" method="get">
+                    <select name="status">
+                        <option value="">All Status</option>
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn" type="submit">Filter</button>
+                </form>
+            {% endif %}
+        </section>
+
+        <section class="table-card">
+            {% if orders %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td><strong>{{ order.order_number }}</strong></td>
+                                    <td>
+                                        {{ order.customer_name }}<br>
+                                        <span class="muted">{{ order.customer_phone }}</span>
+                                    </td>
+                                    <td>{{ order.get_status_display }}</td>
+                                    <td>{{ order.get_payment_method_display }} / {{ order.get_payment_status_display }}</td>
+                                    <td><strong>৳{{ order.total }}</strong></td>
+                                    <td>{{ order.created_at|date:"M d, Y h:i A" }}</td>
+                                    <td>
+                                        <a class="btn" href="{% url 'orders:order_detail' order.order_number %}">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">
+                    No orders found.
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

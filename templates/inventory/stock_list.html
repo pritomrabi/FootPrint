@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Inventory Stock" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --yellow: #9a6700;
+            --yellow-soft: #fff3cd;
+            --red: #b42318;
+            --red-soft: #fde7e4;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 34px 0 60px;
+        }
+
+        .hero {
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: var(--shadow);
+            padding: clamp(26px, 5vw, 48px);
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(36px, 6vw, 62px);
+            line-height: 0.96;
+            letter-spacing: -0.05em;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 720px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .table-card {
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: 0 14px 42px rgba(57, 39, 22, 0.08);
+            overflow: hidden;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            background: rgba(239, 225, 208, 0.55);
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .product {
+            font-weight: 900;
+        }
+
+        .sku {
+            color: var(--muted);
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .number {
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .badge {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge.green {
+            color: var(--green);
+            background: var(--green-soft);
+        }
+
+        .badge.yellow {
+            color: var(--yellow);
+            background: var(--yellow-soft);
+        }
+
+        .badge.red {
+            color: var(--red);
+            background: var(--red-soft);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 10px 14px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            padding: 34px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 640px) {
+            .shell {
+                width: min(100% - 22px, 1180px);
+                padding-top: 20px;
+            }
+
+            .hero {
+                border-radius: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <span class="eyebrow">Buniadi Inventory</span>
+            <h1>Variant-wise stock control.</h1>
+            <p>
+                Inventory is connected to ProductVariant/SKU. Orders should reserve stock first,
+                then confirm deduction after payment success or COD confirmation.
+            </p>
+        </section>
+
+        <section class="table-card">
+            {% if stock_items %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product / SKU</th>
+                                <th>Available</th>
+                                <th>Reserved</th>
+                                <th>Total</th>
+                                <th>Threshold</th>
+                                <th>Status</th>
+                                <th>Tracking</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for stock in stock_items %}
+                                <tr>
+                                    <td>
+                                        <div class="product">{{ stock.variant.product.name }}</div>
+                                        <div class="sku">{{ stock.variant.name }} · {{ stock.variant.sku }}</div>
+                                    </td>
+
+                                    <td>
+                                        <span class="number">{{ stock.available_quantity }}</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="number">{{ stock.reserved_quantity }}</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="number">{{ stock.total_quantity }}</span>
+                                    </td>
+
+                                    <td>
+                                        {{ stock.low_stock_threshold }}
+                                    </td>
+
+                                    <td>
+                                        {% if stock.is_out_of_stock %}
+                                            <span class="badge red">Out of Stock</span>
+                                        {% elif stock.is_low_stock %}
+                                            <span class="badge yellow">Low Stock</span>
+                                        {% else %}
+                                            <span class="badge green">Healthy</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if stock.is_tracking_enabled %}
+                                            <span class="badge green">Enabled</span>
+                                        {% else %}
+                                            <span class="badge yellow">Disabled</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <div class="actions">
+                                            <a class="btn secondary" href="{% url 'inventory:stock_detail' stock.pk %}">
+                                                Details
+                                            </a>
+                                            <a class="btn" href="{% url 'inventory:stock_adjust' stock.pk %}">
+                                                Adjust
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">
+                    No inventory stock found yet. Create ProductVariant first, then create InventoryStock from admin or shell.
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

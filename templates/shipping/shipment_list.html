@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Shipments" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --yellow: #9a6700;
+            --yellow-soft: #fff3cd;
+            --red: #b42318;
+            --red-soft: #fde7e4;
+            --shadow: 0 22px 60px rgba(57,39,22,0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(122,79,42,0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a { color: inherit; }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 34px 0 60px;
+        }
+
+        .hero {
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            background: rgba(255,250,242,0.94);
+            box-shadow: var(--shadow);
+            padding: clamp(26px,5vw,48px);
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(36px,6vw,62px);
+            line-height: 0.96;
+            letter-spacing: -0.05em;
+        }
+
+        .hero p {
+            max-width: 760px;
+            color: var(--muted);
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .messages {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            border-radius: 18px;
+            padding: 14px 16px;
+            font-weight: 800;
+            border: 1px solid var(--border);
+        }
+
+        .message.success { color: var(--green); background: var(--green-soft); }
+        .message.error { color: var(--red); background: var(--red-soft); }
+        .message.warning, .message.info { color: var(--yellow); background: var(--yellow-soft); }
+
+        .filter {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        .btn {
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 11px 15px;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .section {
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            background: rgba(255,250,242,0.94);
+            box-shadow: 0 14px 42px rgba(57,39,22,0.08);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .section-head {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(239,225,208,0.45);
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: -0.03em;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 960px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .badge {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .badge.green { color: var(--green); background: var(--green-soft); }
+        .badge.yellow { color: var(--yellow); background: var(--yellow-soft); }
+        .badge.red { color: var(--red); background: var(--red-soft); }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 560px) {
+            .shell { width: min(100% - 22px, 1180px); }
+            .hero, .section { border-radius: 24px; }
+            .filter { flex-direction: column; }
+            .btn, select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <span class="eyebrow">Buniadi Shipping</span>
+            <h1>Shipment tracking and courier lifecycle.</h1>
+            <p>
+                Shipping app manages shipment, tracking code, courier assignment, and delivery timeline.
+                Order/payment/stock logic stays in their own apps.
+            </p>
+
+            <form class="filter" method="get">
+                <select name="status">
+                    <option value="">All Status</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button class="btn" type="submit">Filter</button>
+            </form>
+        </section>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="section">
+            <div class="section-head">
+                <h2>Pending / Ready Shipments</h2>
+            </div>
+
+            {% if pending_shipments %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Shipment</th>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Courier</th>
+                                <th>Status</th>
+                                <th>Tracking</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for shipment in pending_shipments %}
+                                <tr>
+                                    <td><strong>{{ shipment.shipment_number }}</strong></td>
+                                    <td>{{ shipment.order.order_number }}</td>
+                                    <td>
+                                        {{ shipment.order.customer_name }}<br>
+                                        {{ shipment.order.customer_phone }}
+                                    </td>
+                                    <td>{{ shipment.courier|default:"Not assigned" }}</td>
+                                    <td><span class="badge yellow">{{ shipment.get_status_display }}</span></td>
+                                    <td>{{ shipment.tracking_code|default:"-" }}</td>
+                                    <td>
+                                        <div class="actions">
+                                            <a class="btn" href="{% url 'shipping:shipment_detail' shipment.shipment_number %}">View</a>
+                                            <a class="btn secondary" href="{% url 'shipping:shipment_update' shipment.shipment_number %}">Update</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No pending shipment found.</div>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <h2>All Recent Shipments</h2>
+            </div>
+
+            {% if shipments %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Shipment</th>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Courier</th>
+                                <th>Status</th>
+                                <th>Tracking</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for shipment in shipments %}
+                                <tr>
+                                    <td><strong>{{ shipment.shipment_number }}</strong></td>
+                                    <td>{{ shipment.order.order_number }}</td>
+                                    <td>
+                                        {{ shipment.order.customer_name }}<br>
+                                        {{ shipment.order.customer_phone }}
+                                    </td>
+                                    <td>{{ shipment.courier|default:"Not assigned" }}</td>
+                                    <td>
+                                        {% if shipment.status == "delivered" %}
+                                            <span class="badge green">{{ shipment.get_status_display }}</span>
+                                        {% elif shipment.status == "cancelled" or shipment.status == "returned" or shipment.status == "failed_delivery" %}
+                                            <span class="badge red">{{ shipment.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge yellow">{{ shipment.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ shipment.tracking_code|default:"-" }}</td>
+                                    <td>{{ shipment.created_at|date:"M d, Y h:i A" }}</td>
+                                    <td>
+                                        <div class="actions">
+                                            <a class="btn" href="{% url 'shipping:shipment_detail' shipment.shipment_number %}">View</a>
+                                            <a class="btn secondary" href="{% url 'shipping:shipment_update' shipment.shipment_number %}">Update</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No shipment found.</div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

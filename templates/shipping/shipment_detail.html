@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ shipment.shipment_number }} | Buniadi Shipping</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --yellow: #9a6700;
+            --yellow-soft: #fff3cd;
+            --red: #b42318;
+            --red-soft: #fde7e4;
+            --shadow: 0 22px 60px rgba(57,39,22,0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top right, rgba(122,79,42,0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a { color: inherit; }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 30px 0 60px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 18px;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .hero,
+        .section {
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: rgba(255,250,242,0.94);
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: clamp(26px,5vw,46px);
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(34px,5vw,58px);
+            line-height: 0.98;
+            letter-spacing: -0.05em;
+        }
+
+        .muted { color: var(--muted); line-height: 1.7; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .stat {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        .stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .badge.green { color: var(--green); background: var(--green-soft); }
+        .badge.yellow { color: var(--yellow); background: var(--yellow-soft); }
+        .badge.red { color: var(--red); background: var(--red-soft); }
+
+        .actions {
+            margin-top: 24px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 12px 18px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+            display: inline-flex;
+            justify-content: center;
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .section {
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .section h2 {
+            margin: 0 0 16px;
+            font-size: 26px;
+            letter-spacing: -0.03em;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .box {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        .box span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .timeline {
+            display: grid;
+            gap: 12px;
+        }
+
+        .timeline-item {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        .timeline-item strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 850px) {
+            .stats, .info-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 560px) {
+            .shell { width: min(100% - 22px, 1180px); }
+            .hero, .section { border-radius: 24px; }
+            .stats, .info-grid { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        {% if is_public_tracking %}
+            <a class="back" href="/shop/">← Back to shop</a>
+        {% else %}
+            <a class="back" href="{% url 'shipping:shipment_list' %}">← Back to shipments</a>
+        {% endif %}
+
+        <section class="hero">
+            <span class="eyebrow">Shipment Tracking</span>
+            <h1>{{ shipment.shipment_number }}</h1>
+            <p class="muted">
+                Order: <strong>{{ shipment.order.order_number }}</strong> ·
+                Customer: <strong>{{ shipment.order.customer_name }}</strong>
+            </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>Status</span>
+                    {% if shipment.status == "delivered" %}
+                        <strong><span class="badge green">{{ shipment.get_status_display }}</span></strong>
+                    {% elif shipment.status == "cancelled" or shipment.status == "returned" or shipment.status == "failed_delivery" %}
+                        <strong><span class="badge red">{{ shipment.get_status_display }}</span></strong>
+                    {% else %}
+                        <strong><span class="badge yellow">{{ shipment.get_status_display }}</span></strong>
+                    {% endif %}
+                </div>
+
+                <div class="stat">
+                    <span>Courier</span>
+                    <strong>{{ shipment.courier|default:"Not assigned" }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Tracking Code</span>
+                    <strong>{{ shipment.tracking_code|default:"-" }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Shipping Cost</span>
+                    <strong>৳{{ shipment.shipping_cost }}</strong>
+                </div>
+            </div>
+
+            {% if not is_public_tracking %}
+                <div class="actions">
+                    <a class="btn" href="{% url 'shipping:shipment_update' shipment.shipment_number %}">Update Shipment</a>
+                    <a class="btn secondary" href="{% url 'orders:order_detail' shipment.order.order_number %}">View Order</a>
+                    {% if shipment.tracking_url %}
+                        <a class="btn secondary" href="{{ shipment.tracking_url }}" target="_blank" rel="noopener">Open Courier Tracking</a>
+                    {% endif %}
+                </div>
+            {% elif shipment.tracking_url %}
+                <div class="actions">
+                    <a class="btn" href="{{ shipment.tracking_url }}" target="_blank" rel="noopener">Open Courier Tracking</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <h2>Order & Delivery Info</h2>
+
+            <div class="info-grid">
+                <div class="box">
+                    <span>Customer</span>
+                    <strong>{{ shipment.order.customer_name }}</strong>
+                    <p class="muted">
+                        {{ shipment.order.customer_phone }}<br>
+                        {{ shipment.order.customer_email|default:"" }}
+                    </p>
+                </div>
+
+                <div class="box">
+                    <span>Delivery Address</span>
+                    {% if shipment.order.address %}
+                        <strong>{{ shipment.order.address.city }}</strong>
+                        <p class="muted">
+                            {{ shipment.order.address.address_line }}<br>
+                            {{ shipment.order.address.area }} {{ shipment.order.address.post_code }}
+                        </p>
+                    {% else %}
+                        <p class="muted">No address snapshot found.</p>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <span>Expected Delivery</span>
+                    <strong>{{ shipment.expected_delivery_date|date:"M d, Y"|default:"Not set" }}</strong>
+                </div>
+
+                <div class="box">
+                    <span>Shipped / Delivered</span>
+                    <strong>
+                        {{ shipment.shipped_at|date:"M d, Y h:i A"|default:"Not shipped" }}
+                    </strong>
+                    <p class="muted">
+                        Delivered: {{ shipment.delivered_at|date:"M d, Y h:i A"|default:"Not delivered" }}
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Timeline</h2>
+
+            {% if timeline %}
+                <div class="timeline">
+                    {% for item in timeline %}
+                        <div class="timeline-item">
+                            <strong>{{ item.title }}</strong>
+                            <p class="muted">
+                                Status: {{ item.status }}<br>
+                                {% if item.location %}Location: {{ item.location }}<br>{% endif %}
+                                {{ item.message|default:"No message" }}<br>
+                                {{ item.created_at|date:"M d, Y h:i A" }}
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">No shipment timeline found.</p>
+            {% endif %}
+        </section>
+
+        {% if shipment.note %}
+            <section class="section">
+                <h2>Shipment Note</h2>
+                <p class="muted">{{ shipment.note }}</p>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

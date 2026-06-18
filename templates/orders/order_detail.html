@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ order.order_number }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top right, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a { color: inherit; }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 30px 0 60px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 18px;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .hero, .section {
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: rgba(255,250,242,0.94);
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: clamp(26px, 5vw, 46px);
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(34px, 5vw, 58px);
+            line-height: 0.98;
+            letter-spacing: -0.05em;
+        }
+
+        .muted { color: var(--muted); line-height: 1.7; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .stat {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        .stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .section {
+            padding: 24px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .section h2 {
+            margin: 0 0 16px;
+            font-size: 26px;
+            letter-spacing: -0.03em;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 880px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .address-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .box {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        .totals {
+            display: grid;
+            gap: 10px;
+            max-width: 420px;
+            margin-left: auto;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 9px;
+        }
+
+        .total-row span {
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .total-row.grand {
+            border-bottom: 0;
+        }
+
+        .total-row.grand strong {
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .history {
+            display: grid;
+            gap: 12px;
+        }
+
+        .history-item {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        @media (max-width: 850px) {
+            .stats, .address-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 560px) {
+            .shell { width: min(100% - 22px, 1180px); }
+            .hero, .section { border-radius: 24px; }
+            .stats, .address-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="back" href="/shop/">← Back to shop</a>
+
+        <section class="hero">
+            <span class="eyebrow">Order Detail</span>
+            <h1>{{ order.order_number }}</h1>
+            <p class="muted">
+                Placed at {{ order.placed_at|date:"M d, Y h:i A" }}.
+            </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>Status</span>
+                    <strong>{{ order.get_status_display }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Payment</span>
+                    <strong>{{ order.get_payment_method_display }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Payment Status</span>
+                    <strong>{{ order.get_payment_status_display }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Total</span>
+                    <strong>৳{{ order.total }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Order Items</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Qty</th>
+                            <th>Unit</th>
+                            <th>Subtotal</th>
+                            <th>Discount</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order.items.all %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.product_name }}</strong><br>
+                                    {{ item.variant_name }}
+                                </td>
+                                <td>{{ item.sku }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>৳{{ item.unit_price }}</td>
+                                <td>৳{{ item.line_subtotal }}</td>
+                                <td>
+                                    Campaign: -৳{{ item.campaign_discount }}<br>
+                                    Coupon: -৳{{ item.coupon_discount }}
+                                </td>
+                                <td><strong>৳{{ item.line_total }}</strong></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Delivery Address</h2>
+
+            <div class="address-grid">
+                <div class="box">
+                    <strong>{{ order.address.full_name }}</strong>
+                    <p class="muted">
+                        {{ order.address.phone }}<br>
+                        {{ order.address.email|default:"" }}
+                    </p>
+                </div>
+
+                <div class="box">
+                    <strong>{{ order.address.city }}</strong>
+                    <p class="muted">
+                        {{ order.address.address_line }}<br>
+                        {{ order.address.area }} {{ order.address.post_code }}
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Totals</h2>
+
+            <div class="totals">
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <strong>৳{{ order.subtotal }}</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>Campaign Discount</span>
+                    <strong>-৳{{ order.campaign_discount }}</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>Coupon Discount</span>
+                    <strong>-৳{{ order.coupon_discount }}</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>Delivery Fee</span>
+                    <strong>৳{{ order.delivery_fee }}</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>Shipping Discount</span>
+                    <strong>-৳{{ order.shipping_discount }}</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>Total Discount</span>
+                    <strong>-৳{{ order.total_discount }}</strong>
+                </div>
+
+                <div class="total-row grand">
+                    <span>Total</span>
+                    <strong>৳{{ order.total }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Status History</h2>
+
+            <div class="history">
+                {% for history in order.status_history.all %}
+                    <div class="history-item">
+                        <strong>{{ history.old_status|default:"-" }} → {{ history.new_status }}</strong>
+                        <p class="muted">
+                            {{ history.message|default:"No message" }}<br>
+                            {{ history.created_at|date:"M d, Y h:i A" }}
+                        </p>
+                    </div>
+                {% empty %}
+                    <p class="muted">No status history found.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% block title %}Verify Reset Code{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 text-center">
+                <div class="mb-3 text-primary"><i class="fas fa-shield-alt fa-3x"></i></div>
+                <h4 class="fw-bold">Verify Code</h4>
+                <p class="text-muted small">A 6-digit code was sent to your email. Enter it below to proceed.</p>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <input type="text" name="otp" class="form-control form-control-lg text-center fw-bold" 
+                               maxlength="6" placeholder="000000" style="letter-spacing: 10px;" required>
+                    </div>
+                    <button type="submit" class="btn btn-moss w-100 py-2">VERIFY & PROCEED</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

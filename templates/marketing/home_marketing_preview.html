@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Marketing Preview" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-dark: #5c351a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --gold: #b98738;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .announcement-wrap {
+            width: 100%;
+            display: grid;
+            gap: 8px;
+            padding: 10px;
+            background: var(--primary-dark);
+        }
+
+        .announcement {
+            width: min(1180px, calc(100% - 24px));
+            margin: 0 auto;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 10px 16px;
+            color: #fffaf2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            font-size: 14px;
+        }
+
+        .announcement strong {
+            margin-right: 8px;
+        }
+
+        .announcement a {
+            color: #fffaf2;
+            font-weight: 900;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 34px 0 60px;
+        }
+
+        .page-head {
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            background: rgba(255, 250, 242, 0.92);
+            box-shadow: var(--shadow);
+            padding: clamp(26px, 5vw, 48px);
+            margin-bottom: 26px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(36px, 6vw, 66px);
+            line-height: 0.96;
+            letter-spacing: -0.05em;
+        }
+
+        .page-head p {
+            max-width: 720px;
+            color: var(--muted);
+            line-height: 1.8;
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin: 34px 0 16px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -0.03em;
+        }
+
+        .section-head p {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .banner-card {
+            display: grid;
+            grid-template-columns: 1fr 0.95fr;
+            overflow: hidden;
+            min-height: 340px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: var(--shadow);
+        }
+
+        .banner-content {
+            padding: clamp(24px, 4vw, 40px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .banner-subtitle {
+            margin: 0 0 10px;
+            color: var(--gold);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .banner-title {
+            margin: 0;
+            font-size: clamp(28px, 4vw, 46px);
+            line-height: 1;
+            letter-spacing: -0.04em;
+        }
+
+        .banner-desc {
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 14px 0 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 12px 18px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        .image-box {
+            min-height: 260px;
+            background: linear-gradient(135deg, #f0dfc9, #fff8ee);
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .placeholder {
+            min-height: 100%;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 900;
+            padding: 30px;
+        }
+
+        .promo-grid,
+        .campaign-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .promo-card,
+        .campaign-card {
+            overflow: hidden;
+            border-radius: 26px;
+            border: 1px solid var(--border);
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: 0 14px 40px rgba(57, 39, 22, 0.08);
+        }
+
+        .promo-img,
+        .campaign-img {
+            aspect-ratio: 16 / 10;
+            background: linear-gradient(135deg, #f0dfc9, #fff8ee);
+        }
+
+        .promo-img img,
+        .campaign-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .promo-body,
+        .campaign-body {
+            padding: 20px;
+        }
+
+        .promo-body h3,
+        .campaign-body h3 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: -0.03em;
+        }
+
+        .promo-body p,
+        .campaign-body p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .code {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 7px 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .empty {
+            border: 1px dashed var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            background: rgba(255, 250, 242, 0.72);
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 980px) {
+            .hero-grid,
+            .promo-grid,
+            .campaign-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .banner-card {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .shell {
+                width: min(100% - 22px, 1180px);
+                padding-top: 20px;
+            }
+
+            .page-head,
+            .banner-card {
+                border-radius: 24px;
+            }
+
+            .announcement {
+                align-items: flex-start;
+                border-radius: 18px;
+                flex-direction: column;
+            }
+
+            .section-head {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% if announcements %}
+        <div class="announcement-wrap">
+            {% for announcement in announcements %}
+                <div class="announcement">
+                    <div>
+                        <strong>{{ announcement.title }}</strong>
+                        <span>{{ announcement.message }}</span>
+                    </div>
+
+                    {% if announcement.link_text %}
+                        <a href="{{ announcement.get_target_url }}">{{ announcement.link_text }}</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="shell">
+        <section class="page-head">
+            <span class="eyebrow">Buniadi Marketing</span>
+            <h1>Marketing preview for banners, promos, and campaigns.</h1>
+            <p>
+                This page previews active marketing content only. Pricing, coupon validation,
+                discount rules, and final price calculation will be handled later by the pricing app.
+            </p>
+        </section>
+
+        <div class="section-head">
+            <div>
+                <h2>Homepage Hero Banners</h2>
+                <p>Active hero placements for homepage display.</p>
+            </div>
+        </div>
+
+        {% if homepage_hero_banners %}
+            <section class="hero-grid">
+                {% for banner in homepage_hero_banners %}
+                    <article class="banner-card">
+                        <div class="banner-content">
+                            {% if banner.subtitle %}
+                                <p class="banner-subtitle">{{ banner.subtitle }}</p>
+                            {% endif %}
+
+                            <h3 class="banner-title">{{ banner.title }}</h3>
+
+                            {% if banner.description %}
+                                <p class="banner-desc">{{ banner.description }}</p>
+                            {% endif %}
+
+                            <a class="btn" href="{{ banner.get_target_url }}">
+                                {{ banner.button_text|default:"Explore Now" }}
+                            </a>
+                        </div>
+
+                        <div class="image-box">
+                            {% if banner.image %}
+                                <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+                            {% else %}
+                                <div class="placeholder">
+                                    Buniadi<br>Marketing Banner
+                                </div>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <div class="empty">
+                No active homepage hero banners found. Add MarketingBanner from admin.
+            </div>
+        {% endif %}
+
+        <div class="section-head">
+            <div>
+                <h2>Promo Sections</h2>
+                <p>Homepage promotional sections linked with catalog content.</p>
+            </div>
+        </div>
+
+        {% if homepage_promo_sections %}
+            <section class="promo-grid">
+                {% for promo in homepage_promo_sections %}
+                    <article class="promo-card">
+                        <div class="promo-img">
+                            {% if promo.image %}
+                                <img src="{{ promo.image.url }}" alt="{{ promo.title }}">
+                            {% else %}
+                                <div class="placeholder">Buniadi Promo</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="promo-body">
+                            {% if promo.subtitle %}
+                                <span class="code">{{ promo.subtitle }}</span>
+                            {% endif %}
+
+                            <h3>{{ promo.title }}</h3>
+
+                            {% if promo.description %}
+                                <p>{{ promo.description }}</p>
+                            {% endif %}
+
+                            {% if promo.button_text %}
+                                <a class="btn" href="{{ promo.get_target_url }}">
+                                    {{ promo.button_text }}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <div class="empty">
+                No active homepage promo sections found.
+            </div>
+        {% endif %}
+
+        <div class="section-head">
+            <div>
+                <h2>Campaign Blocks</h2>
+                <p>Campaign blocks are display-only. Pricing rules will come from pricing app.</p>
+            </div>
+        </div>
+
+        {% if campaign_blocks %}
+            <section class="campaign-grid">
+                {% for campaign in campaign_blocks %}
+                    <article class="campaign-card">
+                        <div class="campaign-img">
+                            {% if campaign.image %}
+                                <img src="{{ campaign.image.url }}" alt="{{ campaign.title }}">
+                            {% else %}
+                                <div class="placeholder">Buniadi Campaign</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="campaign-body">
+                            <span class="code">{{ campaign.campaign_code }}</span>
+                            <h3>{{ campaign.title }}</h3>
+
+                            {% if campaign.description %}
+                                <p>{{ campaign.description }}</p>
+                            {% endif %}
+
+                            <a class="btn" href="{{ campaign.get_target_url }}">
+                                {{ campaign.button_text|default:"View Campaign" }}
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <div class="empty">
+                No active campaign blocks found.
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

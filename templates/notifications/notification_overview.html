@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Notifications" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f8f3ea;
+            color: #2f261d;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0;
+        }
+
+        .card {
+            background: #fffaf2;
+            border: 1px solid #e5d5c0;
+            border-radius: 24px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e5d5c0;
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+
+        th {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #7b6a58;
+        }
+
+        .status {
+            font-weight: 700;
+        }
+
+        .failed {
+            color: #9f3f27;
+        }
+
+        .sent {
+            color: #3f6f46;
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <h1>Notification Overview</h1>
+
+        <section class="card">
+            <h2>Failed Notifications</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Created</th>
+                        <th>Key</th>
+                        <th>Channel</th>
+                        <th>Recipient</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in failed_logs %}
+                        <tr>
+                            <td>{{ log.created_at }}</td>
+                            <td>{{ log.key }}</td>
+                            <td>{{ log.channel }}</td>
+                            <td>{{ log.recipient }}</td>
+                            <td>{{ log.error_message }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">No failed notifications.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>Recent Notifications</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Created</th>
+                        <th>Key</th>
+                        <th>Channel</th>
+                        <th>Recipient</th>
+                        <th>Status</th>
+                        <th>Order</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                        <tr>
+                            <td>{{ log.created_at }}</td>
+                            <td>{{ log.key }}</td>
+                            <td>{{ log.channel }}</td>
+                            <td>{{ log.recipient }}</td>
+                            <td class="status {{ log.status }}">{{ log.status }}</td>
+                            <td>
+                                {% if log.order %}
+                                    {{ log.order.order_number }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">No notifications yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

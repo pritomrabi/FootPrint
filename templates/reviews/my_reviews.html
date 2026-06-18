@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"My Reviews" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f6efe5;
+            color: #2f2a24;
+        }
+
+        .shell {
+            width: min(980px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .review {
+            background: #fffaf3;
+            border: 1px solid #e5d8c7;
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 16px;
+        }
+
+        .meta {
+            color: #7a6a58;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <h1>My Reviews</h1>
+
+        {% for review in reviews %}
+            <article class="review">
+                <h2>{{ review.title }}</h2>
+                <p class="meta">
+                    {{ review.product.name }}
+                    {% if review.variant %} / {{ review.variant.name }}{% endif %}
+                    — {{ review.rating }}★
+                    — {{ review.get_status_display }}
+                </p>
+                <p>{{ review.comment }}</p>
+            </article>
+        {% empty %}
+            <p>You have not submitted any reviews yet.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

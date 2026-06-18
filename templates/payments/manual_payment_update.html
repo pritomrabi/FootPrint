@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manual Payment Update | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --red: #b42318;
+            --red-soft: #fde7e4;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --yellow: #9a6700;
+            --yellow-soft: #fff3cd;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        .shell {
+            width: min(780px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 30px 0 60px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 18px;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: rgba(255,250,242,0.94);
+            box-shadow: var(--shadow);
+            padding: clamp(24px, 5vw, 42px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(34px, 5vw, 52px);
+            line-height: 0.98;
+            letter-spacing: -0.05em;
+        }
+
+        .muted {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .messages {
+            display: grid;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .message {
+            border-radius: 18px;
+            padding: 14px 16px;
+            font-weight: 800;
+            border: 1px solid var(--border);
+        }
+
+        .message.success { color: var(--green); background: var(--green-soft); }
+        .message.error { color: var(--red); background: var(--red-soft); }
+        .message.warning { color: var(--yellow); background: var(--yellow-soft); }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin: 24px 0;
+        }
+
+        .box {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        .box span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            min-height: 120px;
+            resize: vertical;
+            background: rgba(255,255,255,0.62);
+            color: var(--text);
+            font: inherit;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(122, 79, 42, 0.12);
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 13px 18px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .btn.fail {
+            border-color: var(--red);
+            background: var(--red);
+        }
+
+        .btn.cancel {
+            border-color: var(--yellow);
+            background: var(--yellow);
+        }
+
+        @media (max-width: 620px) {
+            .shell { width: min(100% - 22px, 780px); }
+            .card { border-radius: 24px; }
+            .summary, .actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="back" href="{% url 'payments:detail' intent.intent_number %}">← Back to payment detail</a>
+
+        <section class="card">
+            <span class="eyebrow">Manual Update</span>
+            <h1>{{ intent.intent_number }}</h1>
+
+            <p class="muted">
+                Update payment status manually. Duplicate paid action is safe and will not double-charge.
+            </p>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="summary">
+                <div class="box">
+                    <span>Order</span>
+                    <strong>{{ intent.order.order_number }}</strong>
+                </div>
+
+                <div class="box">
+                    <span>Amount</span>
+                    <strong>৳{{ intent.amount }}</strong>
+                </div>
+
+                <div class="box">
+                    <span>Gateway</span>
+                    <strong>{{ intent.get_gateway_display }}</strong>
+                </div>
+
+                <div class="box">
+                    <span>Status</span>
+                    <strong>{{ intent.get_status_display }}</strong>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div>
+                    <label for="note">Note</label>
+                    <textarea
+                        id="note"
+                        name="note"
+                        placeholder="Example: COD collected by delivery staff."
+                    ></textarea>
+                </div>
+
+                <div class="actions">
+                    <button class="btn" type="submit" name="action" value="paid">
+                        Mark Paid
+                    </button>
+
+                    <button class="btn fail" type="submit" name="action" value="failed">
+                        Mark Failed
+                    </button>
+
+                    <button class="btn cancel" type="submit" name="action" value="cancelled">
+                        Cancel Payment
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

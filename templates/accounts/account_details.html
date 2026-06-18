@@ -1,0 +1,60 @@
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-3 sidebar-menu">
+            <h4 class="fw-bold border-bottom pb-3 mb-3">MY ACCOUNT</h4>
+            <div class="list-group list-group-flush">
+                <a href="#" class="list-group-item list-group-item-action">Dashboard</a>
+                <a href="#" class="list-group-item list-group-item-action">Orders</a>
+                <a href="{% url 'address_list' %}" class="list-group-item list-group-item-action">Addresses</a>
+                <a href="{% url 'account_details' %}" class="list-group-item list-group-item-action active">Account details</a>
+                <a href="{% url 'logout' %}" class="list-group-item list-group-item-action">Logout</a>
+            </div>
+        </div>
+
+        <div class="col-md-9 ps-md-5">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <label>First name *</label>
+                        {{ profile_form.first_name }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Last name *</label>
+                        {{ profile_form.last_name }}
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label>Display name *</label>
+                        {{ profile_form.display_name }}
+                        <div class="small text-muted mt-1 italic">This will be how your name will be displayed in the account section and in reviews</div>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label>Email address *</label>
+                        {{ profile_form.email }}
+                    </div>
+                </div>
+
+                <div class="card p-4 bg-light border-0">
+                    <h4 class="fw-bold mb-4">Password change</h4>
+                    <div class="mb-3">
+                        <label>Current password (leave blank to leave unchanged)</label>
+                        <input type="password" name="old_password" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label>New password (leave blank to leave unchanged)</label>
+                        <input type="password" name="new_password1" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label>Confirm new password</label>
+                        <input type="password" name="new_password2" class="form-control">
+                    </div>
+                </div>
+
+                <button type="submit" name="update_all" class="btn btn-moss px-5 py-2 mt-4">SAVE CHANGES</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

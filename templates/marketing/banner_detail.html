@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:banner.title }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-dark: #5c351a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --gold: #b98738;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top right, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .shell {
+            width: min(1080px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 30px 0 60px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 18px;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .card {
+            overflow: hidden;
+            border-radius: 34px;
+            border: 1px solid var(--border);
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: var(--shadow);
+        }
+
+        .image {
+            aspect-ratio: 16 / 8;
+            background: linear-gradient(135deg, #f0dfc9, #fff8ee);
+        }
+
+        .image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .placeholder {
+            height: 100%;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 900;
+            padding: 30px;
+        }
+
+        .content {
+            padding: clamp(24px, 5vw, 48px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(36px, 6vw, 66px);
+            line-height: 0.96;
+            letter-spacing: -0.05em;
+        }
+
+        .subtitle {
+            color: var(--gold);
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .desc {
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 17px;
+            max-width: 780px;
+        }
+
+        .meta-grid {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .meta {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 16px;
+        }
+
+        .meta span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 8px;
+        }
+
+        .meta strong {
+            display: block;
+            word-break: break-word;
+        }
+
+        .actions {
+            margin-top: 28px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 13px 18px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        @media (max-width: 760px) {
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .card {
+                border-radius: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="back" href="{% url 'marketing:preview' %}">← Back to marketing preview</a>
+
+        <article class="card">
+            <div class="image">
+                {% if banner.image %}
+                    <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+                {% else %}
+                    <div class="placeholder">
+                        Buniadi<br>Marketing Banner
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="content">
+                <span class="eyebrow">{{ banner.get_placement_display }}</span>
+
+                {% if banner.subtitle %}
+                    <p class="subtitle">{{ banner.subtitle }}</p>
+                {% endif %}
+
+                <h1>{{ banner.title }}</h1>
+
+                {% if banner.description %}
+                    <p class="desc">{{ banner.description }}</p>
+                {% else %}
+                    <p class="desc">No banner description added yet.</p>
+                {% endif %}
+
+                <div class="meta-grid">
+                    <div class="meta">
+                        <span>Link Type</span>
+                        <strong>{{ banner.get_link_type_display }}</strong>
+                    </div>
+
+                    <div class="meta">
+                        <span>Status</span>
+                        <strong>{% if banner.is_live %}Live{% else %}Not Live{% endif %}</strong>
+                    </div>
+
+                    <div class="meta">
+                        <span>Target</span>
+                        <strong>{{ banner.get_target_url }}</strong>
+                    </div>
+
+                    {% if banner.product %}
+                        <div class="meta">
+                            <span>Product</span>
+                            <strong>{{ banner.product.name }}</strong>
+                        </div>
+                    {% endif %}
+
+                    {% if banner.category %}
+                        <div class="meta">
+                            <span>Category</span>
+                            <strong>{{ banner.category.name }}</strong>
+                        </div>
+                    {% endif %}
+
+                    {% if banner.collection %}
+                        <div class="meta">
+                            <span>Collection</span>
+                            <strong>{{ banner.collection.name }}</strong>
+                        </div>
+                    {% endif %}
+
+                    {% if banner.coupon_code %}
+                        <div class="meta">
+                            <span>Coupon Code</span>
+                            <strong>{{ banner.coupon_code }}</strong>
+                        </div>
+                    {% endif %}
+
+                    {% if banner.campaign_code %}
+                        <div class="meta">
+                            <span>Campaign Code</span>
+                            <strong>{{ banner.campaign_code }}</strong>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="actions">
+                    <a class="btn" href="{{ banner.get_target_url }}">
+                        {{ banner.button_text|default:"Open Target" }}
+                    </a>
+                    <a class="btn secondary" href="/admin/marketing/marketingbanner/{{ banner.id }}/change/">
+                        Edit in Admin
+                    </a>
+                </div>
+            </div>
+        </article>
+    </main>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ site_setting.store_name }} | Settings Overview</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --red: #b42318;
+            --red-soft: #fde7e4;
+            --shadow: 0 24px 70px rgba(57, 39, 22, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(122, 79, 42, 0.13), transparent 32%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+            color: var(--text);
+            padding: 32px 18px;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            background: rgba(255, 250, 242, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            padding: 34px;
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 8px;
+            font-size: clamp(32px, 5vw, 54px);
+            line-height: 1;
+            letter-spacing: -0.04em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 720px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 12px 18px;
+            text-decoration: none;
+            font-weight: 800;
+            border: 1px solid var(--primary);
+            color: #fff;
+            background: var(--primary);
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .section {
+            background: rgba(255, 250, 242, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            box-shadow: 0 18px 48px rgba(57, 39, 22, 0.08);
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            font-size: 24px;
+            letter-spacing: -0.02em;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .setting-card {
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .label {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .value {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            word-break: break-word;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 7px 11px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge.enabled {
+            color: var(--green);
+            background: var(--green-soft);
+        }
+
+        .badge.disabled {
+            color: var(--red);
+            background: var(--red-soft);
+        }
+
+        .flags {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .flag-card {
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .flag-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .flag-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .flag-key {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .flag-description {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .empty {
+            border: 1px dashed var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        @media (max-width: 900px) {
+            .settings-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .flags {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .hero,
+            .section {
+                padding: 22px;
+                border-radius: 22px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .top-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .flag-top {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <span class="eyebrow">Core Settings</span>
+
+            <h1>{{ site_setting.store_name }}</h1>
+
+            <p class="subtitle">
+                {{ site_setting.store_tagline|default:"Global store settings and feature flags for Buniadi ecommerce backend." }}
+            </p>
+
+            <div class="top-actions">
+                <a class="btn" href="{% url 'core:health' %}">Health Check</a>
+                <a class="btn secondary" href="/admin/core/sitesetting/">Edit Site Settings</a>
+                <a class="btn secondary" href="/admin/core/featureflag/">Manage Flags</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Active Site Setting</h2>
+
+            <div class="settings-grid">
+                <div class="setting-card">
+                    <p class="label">Store Name</p>
+                    <p class="value">{{ site_setting.store_name }}</p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">Currency</p>
+                    <p class="value">{{ site_setting.currency_code }} / {{ site_setting.currency_symbol }}</p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">Default Delivery Fee</p>
+                    <p class="value">{{ site_setting.currency_symbol }}{{ site_setting.default_delivery_fee }}</p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">Minimum Order Amount</p>
+                    <p class="value">{{ site_setting.currency_symbol }}{{ site_setting.minimum_order_amount }}</p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">Free Delivery</p>
+                    <p class="value">
+                        {% if site_setting.free_delivery_enabled %}
+                            <span class="badge enabled">Enabled</span>
+                        {% else %}
+                            <span class="badge disabled">Disabled</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">Maintenance Mode</p>
+                    <p class="value">
+                        {% if site_setting.maintenance_mode %}
+                            <span class="badge disabled">Enabled</span>
+                        {% else %}
+                            <span class="badge enabled">Disabled</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">Support Email</p>
+                    <p class="value">{{ site_setting.support_email|default:"Not configured" }}</p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">Support Phone</p>
+                    <p class="value">{{ site_setting.support_phone|default:"Not configured" }}</p>
+                </div>
+
+                <div class="setting-card">
+                    <p class="label">WhatsApp Number</p>
+                    <p class="value">{{ site_setting.whatsapp_number|default:"Not configured" }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Feature Flags</h2>
+
+            {% if feature_flags %}
+                <div class="flags">
+                    {% for flag in feature_flags %}
+                        <article class="flag-card">
+                            <div class="flag-top">
+                                <div>
+                                    <h3 class="flag-title">{{ flag.name }}</h3>
+                                    <p class="flag-key">{{ flag.key }}</p>
+                                </div>
+
+                                {% if flag.is_enabled %}
+                                    <span class="badge enabled">Enabled</span>
+                                {% else %}
+                                    <span class="badge disabled">Disabled</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="flag-description">
+                                {{ flag.description|default:"No description added." }}
+                            </p>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">
+                    No feature flags found. Visit this page again or add flags from Django admin.
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

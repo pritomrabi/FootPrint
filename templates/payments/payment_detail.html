@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ intent.intent_number }} | Buniadi Payments</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --red: #b42318;
+            --red-soft: #fde7e4;
+            --yellow: #9a6700;
+            --yellow-soft: #fff3cd;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top right, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a { color: inherit; }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 30px 0 60px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 18px;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .hero,
+        .section {
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: clamp(26px, 5vw, 46px);
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(34px, 5vw, 58px);
+            line-height: 0.98;
+            letter-spacing: -0.05em;
+        }
+
+        .muted { color: var(--muted); line-height: 1.7; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .stat {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        .stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .badge.green { color: var(--green); background: var(--green-soft); }
+        .badge.red { color: var(--red); background: var(--red-soft); }
+        .badge.yellow { color: var(--yellow); background: var(--yellow-soft); }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .btn {
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 12px 18px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .section {
+            padding: 24px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .section h2 {
+            margin: 0 0 16px;
+            font-size: 26px;
+            letter-spacing: -0.03em;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .event-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .event {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+            background: rgba(255,255,255,0.45);
+        }
+
+        @media (max-width: 900px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 560px) {
+            .shell { width: min(100% - 22px, 1180px); }
+            .hero, .section { border-radius: 24px; }
+            .stats { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="back" href="{% url 'payments:overview' %}">← Back to payments</a>
+
+        <section class="hero">
+            <span class="eyebrow">Payment Intent</span>
+            <h1>{{ intent.intent_number }}</h1>
+
+            <p class="muted">
+                Order: <strong>{{ intent.order.order_number }}</strong> ·
+                Customer: <strong>{{ intent.order.customer_name }}</strong>
+            </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>Gateway</span>
+                    <strong>{{ intent.get_gateway_display }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Status</span>
+                    {% if intent.status == "succeeded" %}
+                        <strong><span class="badge green">{{ intent.get_status_display }}</span></strong>
+                    {% elif intent.status == "failed" or intent.status == "cancelled" %}
+                        <strong><span class="badge red">{{ intent.get_status_display }}</span></strong>
+                    {% else %}
+                        <strong><span class="badge yellow">{{ intent.get_status_display }}</span></strong>
+                    {% endif %}
+                </div>
+
+                <div class="stat">
+                    <span>Amount</span>
+                    <strong>৳{{ intent.amount }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Order Payment</span>
+                    <strong>{{ intent.order.get_payment_status_display }}</strong>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a class="btn" href="{% url 'payments:manual_update' intent.intent_number %}">Manual Update</a>
+                <a class="btn secondary" href="{% url 'orders:order_detail' intent.order.order_number %}">View Order</a>
+                <a class="btn secondary" href="/admin/payments/paymentintent/{{ intent.id }}/change/">Edit in Admin</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Intent Info</h2>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>Currency</span>
+                    <strong>{{ intent.currency }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Gateway Ref</span>
+                    <strong>{{ intent.gateway_reference|default:"-" }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Paid At</span>
+                    <strong>{{ intent.paid_at|date:"M d, Y h:i A"|default:"-" }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Cancelled At</span>
+                    <strong>{{ intent.cancelled_at|date:"M d, Y h:i A"|default:"-" }}</strong>
+                </div>
+            </div>
+
+            {% if intent.error_message %}
+                <p class="muted"><strong>Error:</strong> {{ intent.error_message }}</p>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <h2>Transactions</h2>
+
+            {% if transactions %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                                <th>Gateway Ref</th>
+                                <th>Provider TXN</th>
+                                <th>Note</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for txn in transactions %}
+                                <tr>
+                                    <td><strong>{{ txn.transaction_number }}</strong></td>
+                                    <td>{{ txn.get_transaction_type_display }}</td>
+                                    <td>{{ txn.get_status_display }}</td>
+                                    <td>৳{{ txn.amount }}</td>
+                                    <td>{{ txn.gateway_reference|default:"-" }}</td>
+                                    <td>{{ txn.provider_transaction_id|default:"-" }}</td>
+                                    <td>{{ txn.note|default:"-" }}</td>
+                                    <td>{{ txn.created_at|date:"M d, Y h:i A" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted">No transaction found.</p>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <h2>Payment Events</h2>
+
+            {% if events %}
+                <div class="event-list">
+                    {% for event in events %}
+                        <div class="event">
+                            <strong>{{ event.event_type }}</strong>
+                            <p class="muted">
+                                {{ event.message|default:"No message" }}<br>
+                                {{ event.created_at|date:"M d, Y h:i A" }}
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">No event found.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

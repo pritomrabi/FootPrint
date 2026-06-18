@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Pricing Overview" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --green: #18794e;
+            --green-soft: #dff7ea;
+            --yellow: #9a6700;
+            --yellow-soft: #fff3cd;
+            --red: #b42318;
+            --red-soft: #fde7e4;
+            --shadow: 0 22px 60px rgba(57, 39, 22, 0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(122, 79, 42, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+        }
+
+        a { color: inherit; }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 34px 0 60px;
+        }
+
+        .hero {
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: var(--shadow);
+            padding: clamp(26px, 5vw, 48px);
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(36px, 6vw, 62px);
+            line-height: 0.96;
+            letter-spacing: -0.05em;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 760px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .actions {
+            margin-top: 22px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 12px 18px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: rgba(255, 250, 242, 0.94);
+            padding: 20px;
+            box-shadow: 0 14px 42px rgba(57, 39, 22, 0.08);
+        }
+
+        .stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 8px;
+        }
+
+        .stat strong {
+            font-size: 26px;
+        }
+
+        .section {
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: rgba(255, 250, 242, 0.94);
+            box-shadow: 0 14px 42px rgba(57, 39, 22, 0.08);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .section-head {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(239, 225, 208, 0.45);
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: -0.03em;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 920px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .badge {
+            display: inline-flex;
+            border-radius: 999px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge.green {
+            color: var(--green);
+            background: var(--green-soft);
+        }
+
+        .badge.yellow {
+            color: var(--yellow);
+            background: var(--yellow-soft);
+        }
+
+        .empty {
+            padding: 28px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .shell {
+                width: min(100% - 22px, 1180px);
+                padding-top: 20px;
+            }
+
+            .hero {
+                border-radius: 24px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <span class="eyebrow">Buniadi Pricing</span>
+            <h1>Backend price calculation source of truth.</h1>
+            <p>
+                Pricing app calculates variant price, campaign discount, coupon discount,
+                delivery fee, shipping discount, and final payable total. Frontend price should not be trusted.
+            </p>
+
+            <div class="actions">
+                <a class="btn" href="{% url 'pricing:quote_test' %}">Open Quote Test</a>
+                <a class="btn secondary" href="/admin/pricing/campaign/">Manage Campaigns</a>
+                <a class="btn secondary" href="/admin/pricing/coupon/">Manage Coupons</a>
+            </div>
+        </section>
+
+        <section class="stats">
+            <div class="stat">
+                <span>Active Coupons</span>
+                <strong>{{ active_coupons|length }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Active Campaigns</span>
+                <strong>{{ active_campaigns|length }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Total Redemptions</span>
+                <strong>{{ total_redemptions }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Total Coupon Discount</span>
+                <strong>৳{{ total_coupon_discount }}</strong>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <h2>Active Coupons</h2>
+            </div>
+
+            {% if active_coupons %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Min Order</th>
+                                <th>Usage</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for coupon in active_coupons %}
+                                <tr>
+                                    <td><strong>{{ coupon.code }}</strong></td>
+                                    <td>{{ coupon.title }}</td>
+                                    <td>{{ coupon.get_discount_type_display }}</td>
+                                    <td>
+                                        {% if coupon.discount_type == "percentage" %}
+                                            {{ coupon.discount_value }}%
+                                        {% elif coupon.discount_type == "free_shipping" %}
+                                            Free Shipping
+                                        {% else %}
+                                            ৳{{ coupon.discount_value }}
+                                        {% endif %}
+                                    </td>
+                                    <td>৳{{ coupon.minimum_order_amount }}</td>
+                                    <td>
+                                        {{ coupon.total_redemptions }}
+                                        {% if coupon.usage_limit %}
+                                            / {{ coupon.usage_limit }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if coupon.is_live %}
+                                            <span class="badge green">Live</span>
+                                        {% else %}
+                                            <span class="badge yellow">Not Live</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No active coupon found.</div>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <h2>Active Campaigns</h2>
+            </div>
+
+            {% if active_campaigns %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Max Discount</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for campaign in active_campaigns %}
+                                <tr>
+                                    <td><strong>{{ campaign.code }}</strong></td>
+                                    <td>{{ campaign.name }}</td>
+                                    <td>{{ campaign.get_discount_type_display }}</td>
+                                    <td>
+                                        {% if campaign.discount_type == "percentage" %}
+                                            {{ campaign.discount_value }}%
+                                        {% elif campaign.discount_type == "free_shipping" %}
+                                            Free Shipping
+                                        {% else %}
+                                            ৳{{ campaign.discount_value }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if campaign.max_discount_amount %}
+                                            ৳{{ campaign.max_discount_amount }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ campaign.priority }}</td>
+                                    <td>
+                                        {% if campaign.is_live %}
+                                            <span class="badge green">Live</span>
+                                        {% else %}
+                                            <span class="badge yellow">Not Live</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No active campaign found.</div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

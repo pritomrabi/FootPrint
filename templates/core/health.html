@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ site_setting.store_name }} | Health Check</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #7a4f2a;
+            --primary-soft: #efe1d0;
+            --border: #e5d5c0;
+            --success: #18794e;
+            --success-soft: #dff7ea;
+            --danger: #b42318;
+            --danger-soft: #fde7e4;
+            --shadow: 0 24px 70px rgba(57, 39, 22, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(122, 79, 42, 0.15), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 18px;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 760px;
+        }
+
+        .card {
+            background: rgba(255, 250, 242, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 34px;
+            border-bottom: 1px solid var(--border);
+            background:
+                linear-gradient(135deg, rgba(122, 79, 42, 0.10), rgba(239, 225, 208, 0.55));
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--success-soft);
+            color: var(--success);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 6px rgba(24, 121, 78, 0.12);
+        }
+
+        h1 {
+            margin: 20px 0 8px;
+            font-size: clamp(32px, 5vw, 52px);
+            line-height: 1;
+            letter-spacing: -0.04em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 28px 34px 34px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .item {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .label {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .value {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .maintenance {
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .maintenance.danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .actions {
+            margin-top: 22px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-weight: 800;
+            border: 1px solid var(--primary);
+            color: #fff;
+            background: var(--primary);
+        }
+
+        .btn.secondary {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        @media (max-width: 640px) {
+            .header,
+            .content {
+                padding: 24px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="card">
+            <div class="header">
+                <div class="eyebrow">
+                    <span class="dot"></span>
+                    System Healthy
+                </div>
+
+                <h1>{{ site_setting.store_name }} Core</h1>
+
+                <p class="subtitle">
+                    {{ site_setting.store_tagline|default:"Core app health check page is running successfully." }}
+                </p>
+            </div>
+
+            <div class="content">
+                <div class="grid">
+                    <div class="item">
+                        <p class="label">Status</p>
+                        <p class="value">{{ status|upper }}</p>
+                    </div>
+
+                    <div class="item">
+                        <p class="label">Checked At</p>
+                        <p class="value">{{ checked_at|date:"M d, Y h:i A" }}</p>
+                    </div>
+
+                    <div class="item">
+                        <p class="label">Currency</p>
+                        <p class="value">{{ site_setting.currency_code }} / {{ site_setting.currency_symbol }}</p>
+                    </div>
+
+                    <div class="item">
+                        <p class="label">Support</p>
+                        <p class="value">
+                            {% if site_setting.support_phone %}
+                                {{ site_setting.support_phone }}
+                            {% elif site_setting.support_email %}
+                                {{ site_setting.support_email }}
+                            {% else %}
+                                Not configured
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if site_setting.maintenance_mode %}
+                    <div class="maintenance danger">
+                        Maintenance mode is currently enabled.
+                    </div>
+                {% else %}
+                    <div class="maintenance">
+                        Maintenance mode is disabled. Store is ready for normal operation.
+                    </div>
+                {% endif %}
+
+                <div class="actions">
+                    <a class="btn" href="{% url 'core:settings_overview' %}">View Core Settings</a>
+                    <a class="btn secondary" href="/admin/">Open Admin</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

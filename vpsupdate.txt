@@ -1,0 +1,51 @@
+এখন future-এ project update করতে শুধু এটা চালাবে:
+
+cd /var/www/buniadi-backend
+./deploy-update.sh
+
+যদি তোমার branch main না হয়ে master হয়, তাহলে file-এর এই line:
+
+BRANCH_NAME="main"
+
+এটা করে দিও:
+
+BRANCH_NAME="master"
+
+
+# another way 
+ssh root@31.97.229.247
+GsrkAcVSVtw5-Jjk6t9+
+
+
+cd /var/www/buniadi-backend
+source env/bin/activate
+
+git pull origin main
+
+pip install -r requirements.txt
+python manage.py check
+python manage.py migrate
+python manage.py collectstatic --noinput
+
+sudo systemctl restart buniadi
+sudo systemctl reload nginx
+sudo systemctl status buniadi --no-pager
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+python manage.py migrate
+
+
+
+

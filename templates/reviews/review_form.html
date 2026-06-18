@@ -1,0 +1,155 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Write Review" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f6efe5;
+            color: #2f2a24;
+        }
+
+        .shell {
+            width: min(760px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .card {
+            background: #fffaf3;
+            border: 1px solid #e5d8c7;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(47, 42, 36, 0.08);
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 32px;
+        }
+
+        .muted {
+            color: #7a6a58;
+            line-height: 1.7;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #d8c8b3;
+            background: #fff;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 15px;
+        }
+
+        .btn {
+            margin-top: 22px;
+            border: 0;
+            background: #405545;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 999px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .top-link {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #405545;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #e5d8c7;
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="top-link" href="{% url 'catalog:product_detail' product.slug %}">
+            ← Back to product
+        </a>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="card">
+            <h1>Write a Review</h1>
+            <p class="muted">
+                Share your experience with <strong>{{ product.name }}</strong>.
+                Your review will be visible after admin approval.
+            </p>
+
+            {% if order_item %}
+                <form
+                    method="post"
+                    action="{% url 'reviews:submit_order_item_review' order_item.id %}"
+                    enctype="multipart/form-data"
+                >
+            {% else %}
+                <form
+                    method="post"
+                    action="{% url 'reviews:submit_product_review' product.slug %}"
+                    enctype="multipart/form-data"
+                >
+            {% endif %}
+                {% csrf_token %}
+
+                {% if reviewable_items %}
+                    <label for="order_item_id">Purchased Item</label>
+                    <select name="order_item_id" id="order_item_id">
+                        {% for item in reviewable_items %}
+                            <option value="{{ item.id }}">
+                                {{ item.product_name }} - {{ item.variant_name }} / Order {{ item.order.order_number }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+
+                <label for="{{ form.rating.id_for_label }}">Rating</label>
+                {{ form.rating }}
+
+                <label for="{{ form.title.id_for_label }}">Review Title</label>
+                {{ form.title }}
+
+                <label for="{{ form.comment.id_for_label }}">Comment</label>
+                {{ form.comment }}
+
+                <label for="{{ form.images.id_for_label }}">Review Photos</label>
+                {{ form.images }}
+
+                <button class="btn" type="submit">Submit Review</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

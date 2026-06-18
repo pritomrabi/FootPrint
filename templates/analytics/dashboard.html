@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title|default:"Analytics" }} | Buniadi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #f8f3ea;
+            --card: #fffaf2;
+            --text: #2f261d;
+            --muted: #7b6a58;
+            --primary: #405545;
+            --primary-dark: #2d3d31;
+            --border: #e5d5c0;
+            --gold: #b98738;
+            --danger: #9f3f27;
+            --success: #3f6f46;
+            --shadow: 0 18px 50px rgba(57, 39, 22, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(64, 85, 69, 0.14), transparent 34%),
+                linear-gradient(135deg, var(--bg), #fffaf3);
+            color: var(--text);
+        }
+
+        .shell {
+            width: min(1280px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 34px 0 60px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(34px, 5vw, 54px);
+            letter-spacing: -0.05em;
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: rgba(255, 250, 242, 0.92);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .filters select,
+        .filters input {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: white;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 15px;
+            background: var(--primary);
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .card,
+        .panel {
+            background: rgba(255, 250, 242, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .card {
+            padding: 20px;
+        }
+
+        .card span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .card strong {
+            display: block;
+            margin-top: 10px;
+            font-size: 28px;
+            letter-spacing: -0.04em;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .panel {
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .panel h2 {
+            margin: 0 0 14px;
+            font-size: 22px;
+            letter-spacing: -0.03em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .success {
+            color: var(--success);
+            font-weight: 800;
+        }
+
+        .danger {
+            color: var(--danger);
+            font-weight: 800;
+        }
+
+        .scroll {
+            overflow-x: auto;
+        }
+
+        @media (max-width: 1100px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .filters select,
+            .filters input,
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="shell">
+    <div class="topbar">
+        <div>
+            <h1>Buniadi Analytics</h1>
+            <p class="subtitle">
+                Sales, order, payment, product, cart, review and inventory insights.
+            </p>
+        </div>
+
+        <form class="filters" method="get">
+            <select name="period">
+                <option value="today" {% if filters.period == "today" %}selected{% endif %}>Today</option>
+                <option value="7d" {% if filters.period == "7d" %}selected{% endif %}>Last 7 days</option>
+                <option value="30d" {% if filters.period == "30d" %}selected{% endif %}>Last 30 days</option>
+                <option value="90d" {% if filters.period == "90d" %}selected{% endif %}>Last 90 days</option>
+                <option value="month" {% if filters.period == "month" %}selected{% endif %}>This month</option>
+            </select>
+
+            <input type="date" name="start_date">
+            <input type="date" name="end_date">
+            <button class="btn" type="submit">Apply</button>
+        </form>
+    </div>
+
+    <section class="cards">
+        <div class="card">
+            <span>Order Revenue</span>
+            <strong>৳{{ sales_summary.order_revenue }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Collected Revenue</span>
+            <strong>৳{{ sales_summary.collected_revenue }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Total Orders</span>
+            <strong>{{ sales_summary.total_orders }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Average Order Value</span>
+            <strong>৳{{ sales_summary.average_order_value }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Paid Orders</span>
+            <strong>{{ sales_summary.paid_orders }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Cancelled Orders</span>
+            <strong>{{ sales_summary.cancelled_orders }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Total Discount</span>
+            <strong>৳{{ sales_summary.total_discount }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Delivery Fee</span>
+            <strong>৳{{ sales_summary.delivery_fee_collected }}</strong>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="panel">
+            <h2>Order Status</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Orders</th>
+                        <th>Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in order_status_summary %}
+                        <tr>
+                            <td>{{ row.status }}</td>
+                            <td>{{ row.count }}</td>
+                            <td>৳{{ row.total }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">No order data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Payment Status</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Orders</th>
+                        <th>Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in payment_status_summary %}
+                        <tr>
+                            <td>{{ row.payment_status }}</td>
+                            <td>{{ row.count }}</td>
+                            <td>৳{{ row.total }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">No payment status data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="panel">
+            <h2>Best Selling Products</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in best_selling_products %}
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.quantity_sold }}</td>
+                            <td>৳{{ item.revenue }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">No product sales yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Best Selling Variants</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Variant</th>
+                        <th>SKU</th>
+                        <th>Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in best_selling_variants %}
+                        <tr>
+                            <td>{{ item.product_name }} / {{ item.variant_name }}</td>
+                            <td>{{ item.sku }}</td>
+                            <td>{{ item.quantity_sold }}</td>
+                            <td>৳{{ item.revenue }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">No variant sales yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid-3">
+        <div class="panel">
+            <h2>Coupons & Discounts</h2>
+            <p class="muted">Coupon redemptions: <strong>{{ coupon_summary.total_redemptions }}</strong></p>
+            <p class="muted">Coupon discount: <strong>৳{{ coupon_summary.total_coupon_discount }}</strong></p>
+            <p class="muted">Campaign discount: <strong>৳{{ campaign_discount_summary.campaign_discount }}</strong></p>
+            <p class="muted">Shipping discount: <strong>৳{{ campaign_discount_summary.shipping_discount }}</strong></p>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Coupon</th>
+                    <th>Uses</th>
+                    <th>Discount</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for coupon in coupon_summary.top_coupons %}
+                    <tr>
+                        <td>{{ coupon.coupon__code|default:"-" }}</td>
+                        <td>{{ coupon.usage_count }}</td>
+                        <td>৳{{ coupon.discount_amount }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">No coupon usage.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>Cart Activity</h2>
+            <p class="muted">Active carts: <strong>{{ cart_summary.active_cart_count }}</strong></p>
+            <p class="muted">Cart items: <strong>{{ cart_summary.cart_item_count }}</strong></p>
+            <p class="muted">Estimated cart value: <strong>৳{{ cart_summary.estimated_cart_value }}</strong></p>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in cart_summary.top_cart_items %}
+                    <tr>
+                        <td>{{ item.variant__product__name }} / {{ item.variant__name }}</td>
+                        <td>{{ item.quantity }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2">No active cart items.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>Reviews</h2>
+            <p class="muted">Approved reviews: <strong>{{ review_analytics.approved_reviews }}</strong></p>
+            <p class="muted">Pending reviews: <strong>{{ review_analytics.pending_reviews }}</strong></p>
+            <p class="muted">Average rating: <strong>{{ review_analytics.average_rating }}★</strong></p>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Low-rated Product</th>
+                    <th>Count</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in review_analytics.low_rated_products %}
+                    <tr>
+                        <td>{{ item.product__name }}</td>
+                        <td>{{ item.low_rating_count }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2">No low-rated products.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="panel">
+            <h2>Category Sales</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in category_sales_summary %}
+                        <tr>
+                            <td>{{ item.product__category__name|default:"Uncategorized" }}</td>
+                            <td>{{ item.quantity_sold }}</td>
+                            <td>৳{{ item.revenue }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">No category sales.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Inventory Alerts</h2>
+            <p class="muted">Low stock items: <strong>{{ inventory_analytics.low_stock_count }}</strong></p>
+            <p class="muted">Out of stock items: <strong>{{ inventory_analytics.out_of_stock_count }}</strong></p>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Low Stock Product</th>
+                    <th>Variant</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for stock in inventory_analytics.low_stock_items %}
+                    <tr>
+                        <td>{{ stock.variant.product.name }}</td>
+                        <td>{{ stock.variant.name }} / {{ stock.variant.sku }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2">No low stock items.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="panel">
+            <h2>Recent Orders</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td>{{ order.order_number }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.status }}</td>
+                            <td>{{ order.payment_status }}</td>
+                            <td>৳{{ order.total }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5">No recent orders.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Recent Payment Transactions</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Transaction</th>
+                        <th>Order</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for txn in recent_payment_transactions %}
+                        <tr>
+                            <td>{{ txn.transaction_number }}</td>
+                            <td>{{ txn.order.order_number }}</td>
+                            <td>{{ txn.status }}</td>
+                            <td>৳{{ txn.amount }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">No payment transactions yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
